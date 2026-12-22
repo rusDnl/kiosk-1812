@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1812 год. Зима в трёх лицах — сенсорный киоск</title>
+<style>
+:root{
+  --bg:#0a1120;
+  --card:rgba(148,190,255,.06);
+  --card-strong:rgba(148,190,255,.12);
+  --line:rgba(148,190,255,.22);
+  --ink:#eaf1fb;
+  --muted:#a7b8d0;
+  --ice:#8cc8ff;
+  --amber:#f4b860;
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 800px at 80% -10%, #16294a 0%, var(--bg) 60%) fixed, var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.55;
+  min-height:100vh;
+  padding-bottom:130px;
+  -webkit-tap-highlight-color:transparent;
+}
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+.topbar{
+  position:relative;z-index:1;display:flex;align-items:center;gap:16px;
+  max-width:1120px;margin:0 auto;padding:18px 24px 6px;
+}
+.topbar-title{font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;color:var(--muted);flex:1;text-align:center}
+.topbar-badge{border:1px solid var(--line);border-radius:999px;padding:4px 14px;color:var(--amber);font-size:.85rem}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.home-btn{
+  background:none;border:1px solid var(--line);border-radius:999px;
+  min-height:44px;padding:6px 18px;color:var(--muted);
+}
+.home-btn[hidden]{display:none}
+main{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 24px}
+.screen{display:none}
+.screen.active{display:block}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2}
+h1{font-size:clamp(2rem,5vw,3.4rem);margin:.2em 0}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:.1em 0 .4em}
+h3{font-size:1.25rem;margin:.2em 0 .4em}
+.overline{color:var(--ice);letter-spacing:.14em;text-transform:uppercase;font-size:.8rem}
+.lead{color:var(--muted);font-size:1.08rem;max-width:64ch}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 18px;color:var(--ink);background:var(--card)}
+.hero{padding:40px 0 20px;max-width:760px}
+.hero p{color:var(--muted);font-size:1.12rem}
+.big-btn{
+  display:inline-block;background:var(--ice);color:#08111f;border:none;border-radius:16px;
+  min-height:64px;padding:14px 44px;font-size:1.25rem;font-weight:700;margin-top:22px;
+}
+.note{color:var(--muted);font-size:.92rem;margin-top:26px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:22px 0}
+.face-card{
+  text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;min-height:170px;display:flex;flex-direction:column;gap:8px;
+}
+.face-card .face-icon{font-size:2rem}
+.face-card .face-title{font-family:Georgia,"Times New Roman",serif;font-size:1.5rem}
+.face-card .face-teaser{color:var(--muted)}
+.face-card.selected{border-color:var(--ice);background:var(--card-strong);box-shadow:0 0 0 2px rgba(140,200,255,.35)}
+#faceDetail{margin-top:8px;scroll-margin-top:20px}
+#faceDetail[hidden]{display:none}
+.src{
+  display:inline-block;margin-left:6px;padding:1px 9px;border:1px solid var(--line);border-radius:999px;
+  color:var(--ice);text-decoration:none;font-size:.78em;vertical-align:middle;white-space:nowrap;
+}
+.src:hover,.src:focus{background:rgba(140,200,255,.15)}
+.quote{border-left:4px solid var(--amber);padding:12px 18px;margin:18px 0;color:var(--ink);background:var(--card);border-radius:0 var(--radius) var(--radius) 0}
+/* Хронология */
+.event{margin:14px 0}
+.event-head{
+  width:100%;display:flex;gap:18px;align-items:baseline;text-align:left;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;min-height:64px;
+}
+.event-head .date{color:var(--amber);font-weight:700;white-space:nowrap;min-width:150px}
+.event-head .event-title{flex:1;font-size:1.1rem}
+.event-head .chev{color:var(--ice);transition:transform .2s}
+.event-head.open .chev{transform:rotate(180deg)}
+.event-body{margin:10px 0 0 8px;padding:16px 22px;border-left:2px solid var(--line);color:var(--muted)}
+.event-body[hidden]{display:none}
+/* Лаборатория метафоры */
+.frost-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0;overflow:hidden}
+.frost-head{
+  width:100%;background:none;border:none;text-align:left;padding:20px 22px;min-height:60px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:1.12rem;
+}
+.frost-head .plus{color:var(--ice);font-size:1.4rem}
+.frost-card.open .plus{transform:rotate(45deg)}
+.frost-body{padding:0 22px 20px;color:var(--muted)}
+.frost-body[hidden]{display:none}
+/* Факты-вспышки */
+.fact{perspective:1200px;height:240px;cursor:pointer}
+.fact-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fact.flipped .fact-inner{transform:rotateY(180deg)}
+.fact-face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;display:flex;flex-direction:column;justify-content:center;gap:10px;overflow:auto;
+}
+.fact-back{transform:rotateY(180deg);border-color:var(--ice)}
+.fact-num{font-family:Georgia,"Times New Roman",serif;font-size:2.6rem;color:var(--amber)}
+.fact-label{color:var(--muted)}
+.fact-hint{position:absolute;right:16px;bottom:12px;color:var(--muted);font-size:.78rem}
+/* Опрос */
+.poll-option{
+  display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px 24px;min-height:64px;margin:12px 0;font-size:1.1rem;
+}
+.poll-option.selected{border-color:var(--amber);background:rgba(244,184,96,.12)}
+#pollResult[hidden],#pollChoices[hidden]{display:none}
+/* Нижняя навигация */
+.bottomnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:rgba(10,17,32,.94);border-top:1px solid var(--line);
+}
+.bottomnav[hidden]{display:none}
+.bottomnav button{
+  flex:1 1 130px;max-width:190px;min-height:56px;border:1px solid var(--line);border-radius:14px;
+  background:var(--card);color:var(--ink);font-size:.95rem;padding:8px 10px;
+}
+.bottomnav button.active{background:var(--ice);color:#08111f;font-weight:700;border-color:var(--ice)}
+/* Источники */
+.sources{columns:1;margin:18px 0;padding-left:22px}
+.sources li{margin:0 0 14px;break-inside:avoid}
+.sources a{color:var(--ice);word-break:break-all}
+.info-block{margin:22px 0}
+.info-block dt{color:var(--ice);font-weight:700;margin-top:12px}
+.info-block dd{margin:4px 0 0;color:var(--muted)}
+@media (max-width:640px){
+  .event-head{flex-direction:column;gap:6px}
+  .event-head .date{min-width:0}
+  .topbar-title{display:none}
+  body{padding-bottom:190px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fact-inner{transition:none}
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header class="topbar">
+  <button id="homeBtn" class="home-btn" type="button" hidden>← Начало</button>
+  <div class="topbar-title">1812 · Зима в трёх лицах</div>
+  <div class="topbar-badge">12+</div>
+</header>
+<main id="app">
+
+  <section class="screen active" data-screen="start">
+    <div class="hero">
+      <div class="overline">Музей-панорама «Бородинская битва» · Москва</div>
+      <h1>1812 год.<br>Зима в трёх лицах</h1>
+      <p class="lead">художник · карикатурст · историк</p>
+      <div class="chips">
+        <span class="chip">12 декабря 2026 — 22 апреля 2027</span>
+        <span class="chip">Выставка</span>
+        <span class="chip">Сенсорный киоск</span>
+      </div>
+      <p>Три взгляда на зиму 1812 года — и один вопрос: что на самом деле погубило Великую армию Наполеона при отступлении из России?</p>
+      <button id="startBtn" class="big-btn" type="button">Начать</button>
+      <p class="note">Киоск работает офлайн: никаких сетевых запросов, счётчиков и сбора данных.
+      Все факты проверены по источникам — полный список с ссылками в разделе «Выставка».</p>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="faces" hidden>
+    <div class="overline">Раздел 1</div>
+    <h2>Три лица зимы</h2>
+    <p class="lead">Выставка обращается к давнему спору о том, какое влияние русская зима оказала на ход Отечественной войны 1812 года.
+    Нажмите на одно из трёх «лиц».<a class="src" href="https://1812panorama.ru/exhibitions/main/1812-god-zima-v-treh-licah-hudozhnik-karikaturst-istorik" target="_blank" rel="noopener" title="Страница выставки на сайте музея">источник [1]</a></p>
+    <div class="grid">
+      <button class="face-card" type="button" data-face="artist">
+        <span class="face-icon" aria-hidden="true">🖼</span>
+        <span class="face-title">Художник</span>
+        <span class="face-teaser">Зима как трагедия: Верещагин и литографии Фабер дю Фора</span>
+      </button>
+      <button class="face-card" type="button" data-face="caricaturist">
+        <span class="face-icon" aria-hidden="true">😄</span>
+        <span class="face-title">Карикатурист</span>
+        <span class="face-teaser">Зима как гротеск: лубок и «генерал Мороз»</span>
+      </button>
+      <button class="face-card" type="button" data-face="historian">
+        <span class="face-icon" aria-hidden="true">📜</span>
+        <span class="face-title">Историк</span>
+        <span class="face-teaser">Зима как версия: Липранди и стратегия Кутузова</span>
+      </button>
+    </div>
+    <div id="faceDetail">
+      <article class="card" data-face-detail="artist" hidden>
+        <h3>Художник: зима как трагедия</h3>
+        <p>В альбоме «1812 год в картинах В. В. Верещагина» и в литографиях по рисункам Х. В. Фабер дю Фора зима 1812 года предстаёт прежде всего как трагедия, которая в считанные недели привела французские войска к дезорганизации и гибели.<a class="src" href="https://1812panorama.ru/exhibitions/main/1812-god-zima-v-treh-licah-hudozhnik-karikaturst-istorik" target="_blank" rel="noopener">[1]</a></p>
+        <p>Василий Верещагин работал над серией «1812 год» (она же «Наполеон I в России») с перерывами более десяти лет — с 1889 по 1900 год; начал в Париже, продолжил в Москве.<a class="src" href="http://vereshchaginvv.com/kartografiya/moskva-seriya-kartin-napoleon-i-v-rossii/index.php" target="_blank" rel="noopener">[13]</a>
+        Каталог Государственного исторического музея указывает, что альбом «1812 год в картинах В. В. Верещагина» включает 18 картин серии, в том числе «Переправа наполеоновской армии через Березину».<a class="src" href="https://shm.ru/books/4214/" target="_blank" rel="noopener">[14]</a></p>
+        <p>Христиан Вильгельм Фабер дю Фор зарисовывал события кампании 1812 года на месте. В 1831 году в Штутгарте был издан альбом из ста литографий по его рисункам.<a class="src" href="https://virtualrm.spb.ru/ru/node/17791" target="_blank" rel="noopener">[12]</a></p>
+      </article>
+      <article class="card" data-face-detail="caricaturist" hidden>
+        <h3>Карикатурист: зима как гротеск</h3>
+        <p>В русских лубочных картинках и английской карикатуре «генерал Мороз» — известный комический или гротескный персонаж. Появление метафоры связывают с карикатурой Уильяма Эльмса, ставшей одним из первых изображений ужасного отступления из Москвы остатков Великой армии.<a class="src" href="https://1812panorama.ru/exhibitions/main/1812-god-zima-v-treh-licah-hudozhnik-karikaturst-istorik" target="_blank" rel="noopener">[1]</a></p>
+        <p>Сам отлив вышел в Лондоне 1 декабря 1812 года (издатель Томас Тегг); его название — <i>General Frost shaveing little Boney</i>, «Генерал Мороз бреет малыша Бони». Отпечаток хранится в The Morgan Library &amp; Museum.<a class="src" href="https://www.themorgan.org/prints/item/185906" target="_blank" rel="noopener">[3]</a> Подробный разбор сюжета — в публикации «Арзамаса».<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">[2]</a></p>
+        <p>Важная оговорка: выражение «генерал Мороз» изначально с Россией не было связано — в английской поэзии рубежа XVIII–XIX веков встречаются комические сюжеты о противостоянии генерала Мороза и генерала Оттепели. В общеевропейский обиход оно вошло именно после зимы 1812 года, возможно, не в последнюю очередь благодаря карикатуре Эльмса.<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">[2]</a></p>
+        <p>Разобрать карикатуру по элементам можно в разделе «Генерал Мороз».</p>
+      </article>
+      <article class="card" data-face-detail="historian" hidden>
+        <h3>Историк: зима как версия</h3>
+        <p>Исследование причин катастрофы наполеоновской армии без «морозной» версии отражено в отечественных публицистических изданиях.<a class="src" href="https://1812panorama.ru/exhibitions/main/1812-god-zima-v-treh-licah-hudozhnik-karikaturst-istorik" target="_blank" rel="noopener">[1]</a></p>
+        <p>В 1855 году в Санкт-Петербурге (типография Императорской Академии наук) выходит книга Ивана Петровича Липранди «Некоторые замечания, почерпнутые преимущественно из иностранных источников, о действительных причинах гибели наполеоновых полчищ в 1812 году».<a class="src" href="http://heritage.jscc.ru/Book/10020014" target="_blank" rel="noopener">[11]</a>
+        В ней формулируется тезис: «Не голод и не мороз были причиною гибели наполеоновских полчищ».<a class="src" href="https://ru.wikipedia.org/wiki/Липранди,_Иван_Петрович" target="_blank" rel="noopener">[10]</a></p>
+        <div class="quote">«Никакие дискуссии не могут отменить важнейший факт: испытание холодом досталось армии, которой уже было нанесено стратегическое поражение. Кутузов вынудил французов отступать по разорённой местности, в окружении партизанских отрядов, без отдыха и возможности пополнить запасы продовольствия и фуража».<a class="src" href="https://1812panorama.ru/exhibitions/main/1812-god-zima-v-treh-licah-hudozhnik-karikaturst-istorik" target="_blank" rel="noopener">[1]</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="timeline" hidden>
+    <div class="overline">Раздел 2</div>
+    <h2>Путь отступления</h2>
+    <p class="lead">Сентябрь — декабрь 1812 года. Нажмите на событие, чтобы раскрыть подробности. Даты даны в формате «старый стиль (новый стиль)», как в источниках.</p>
+    <div class="event">
+      <button class="event-head" type="button" data-expand="ev1" aria-expanded="false" aria-controls="ev1">
+        <span class="date">26 авг. (7 сент.)</span><span class="event-title">Бородинское сражение</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="event-body" id="ev1" hidden>Генеральное сражение у деревни Бородино 26 августа (7 сентября) 1812 года; после него русские войска отступили, неся большие потери.<a class="src" href="https://www.mos.ru/news/item/81352073/" target="_blank" rel="noopener">источник [9]</a></div>
+    </div>
+    <div class="event">
+      <button class="event-head" type="button" data-expand="ev2" aria-expanded="false" aria-controls="ev2">
+        <span class="date">1 (13) сентября</span><span class="event-title">Военный совет в Филях</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="event-body" id="ev2" hidden>Совет утвердил решение Кутузова об оставлении Москвы без боя. На следующий день русская армия прошла через город на восток.<a class="src" href="https://ru.wikipedia.org/wiki/Московский_пожар_(1812)" target="_blank" rel="noopener">источник [5]</a></div>
+    </div>
+    <div class="event">
+      <button class="event-head" type="button" data-expand="ev3" aria-expanded="false" aria-controls="ev3">
+        <span class="date">2 (14) сентября</span><span class="event-title">Наполеон входит в Москву</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="event-body" id="ev3" hidden>Авангард Мюрата занимает Москву и Кремль по следам ушедшей русской армии.<a class="src" href="https://ru.wikipedia.org/wiki/Московский_пожар_(1812)" target="_blank" rel="noopener">[5]</a><a class="src" href="https://ru.wikipedia.org/wiki/Французская_оккупация_Москвы" target="_blank" rel="noopener">[6]</a></div>
+    </div>
+    <div class="event">
+      <button class="event-head" type="button" data-expand="ev4" aria-expanded="false" aria-controls="ev4">
+        <span class="date">6 (18) октября</span><span class="event-title">Приказ покинуть Москву</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="event-body" id="ev4" hidden>Наполеон отдаёт распоряжение покинуть разграбленный город. Французская оккупация Москвы длилась 34 дня.<a class="src" href="https://ru.wikipedia.org/wiki/Московский_пожар_(1812)" target="_blank" rel="noopener">источник [5]</a></div>
+    </div>
+    <div class="event">
+      <button class="event-head" type="button" data-expand="ev5" aria-expanded="false" aria-controls="ev5">
+        <span class="date">12 (24) октября</span><span class="event-title">Сражение под Малоярославцем</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="event-body" id="ev5" hidden>Французы пытаются изменить направление отступления и пробиться на старую калужскую дорогу.<a class="src" href="https://ru.wikipedia.org/wiki/Сражение_под_Малоярославцем" target="_blank" rel="noopener">источник [7]</a></div>
+    </div>
+    <div class="event">
+      <button class="event-head" type="button" data-expand="ev6" aria-expanded="false" aria-controls="ev6">
+        <span class="date">Ноябрь</span><span class="event-title">Красный и Березина</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="event-body" id="ev6" hidden>По оценке «Арзамаса», в боях под посёлком Красный Наполеон потерял около 30 тысяч человек, почти всю артиллерию и кавалерию; драматичная переправа через Березину пришлась на 26–28 ноября. К Борисову вышло, по разным оценкам, от 60 до 90 тысяч человек — всё, что осталось от полумиллионной армии.<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">источник [2]</a></div>
+    </div>
+    <div class="event">
+      <button class="event-head" type="button" data-expand="ev7" aria-expanded="false" aria-controls="ev7">
+        <span class="date">1 декабря</span><span class="event-title">Карикатура в Лондоне</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="event-body" id="ev7" hidden>Издана гравюра Уильяма Эльмса «Генерал Мороз бреет малыша Бони» (издатель Томас Тегг, Лондон).<a class="src" href="https://www.themorgan.org/prints/item/185906" target="_blank" rel="noopener">источник [3]</a></div>
+    </div>
+    <div class="event">
+      <button class="event-head" type="button" data-expand="ev8" aria-expanded="false" aria-controls="ev8">
+        <span class="date">12 декабря</span><span class="event-title">Французы покидают Россию</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="event-body" id="ev8" hidden>По «Арзамасу», жёсткие морозы начались после Березины и продолжались до 12 декабря, когда французы покинули пределы России.<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">источник [2]</a></div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="frost" hidden>
+    <div class="overline">Раздел 3</div>
+    <h2>Разбери «генерала Мороза»</h2>
+    <p class="lead">Нажимайте на элементы карикатуры Уильяма Эльмса — и читайте, что они значат. Описание следует публикации «Арзамаса» и каталогу The Morgan Library.<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">[2]</a><a class="src" href="https://www.themorgan.org/prints/item/185906" target="_blank" rel="noopener">[3]</a></p>
+    <div class="grid">
+      <div class="frost-card">
+        <button class="frost-head" type="button" data-expand="fr1" aria-expanded="false" aria-controls="fr1"><span>Ноздри</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="frost-body" id="fr1" hidden>Ноздри чудовища испускают «северный» и «северо-восточный снег и град».<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">[2]</a></div>
+      </div>
+      <div class="frost-card">
+        <button class="frost-head" type="button" data-expand="fr2" aria-expanded="false" aria-controls="fr2"><span>Айсберг вместо треуголки</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="frost-body" id="fr2" hidden>На голове вместо положенной генералу треуголки — айсберг, увенчанный Полярной звездой.<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">[2]</a></div>
+      </div>
+      <div class="frost-card">
+        <button class="frost-head" type="button" data-expand="fr3" aria-expanded="false" aria-controls="fr3"><span>Гигантская бритва</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="frost-body" id="fr3" hidden>Бритва занесена над Наполеоном; в каталоге The Morgan Library упомянута большая бритва «Russian Steel» — «русская сталь».<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">[2]</a><a class="src" href="https://www.themorgan.org/prints/item/185906" target="_blank" rel="noopener">[3]</a></div>
+      </div>
+      <div class="frost-card">
+        <button class="frost-head" type="button" data-expand="fr4" aria-expanded="false" aria-controls="fr4"><span>Плачущий Наполеон</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="frost-body" id="fr4" hidden>Император завяз в снегу и весь трясётся от холода: «Молю, брат генерал, смилуйся. Не губи меня своей седой непогодой…»<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">[2]</a></div>
+      </div>
+      <div class="frost-card">
+        <button class="frost-head" type="button" data-expand="fr5" aria-expanded="false" aria-controls="fr5"><span>Медвежьи лапы</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="frost-body" id="fr5" hidden>General Frost — чудовище, наполовину медведь, наполовину персонаж английского фольклора Джек Фрост. На гравюре нет даже намёка на русскую армию: генерал Мороз расправляется с французами в одиночку.<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">[2]</a></div>
+      </div>
+      <div class="frost-card">
+        <button class="frost-head" type="button" data-expand="fr6" aria-expanded="false" aria-controls="fr6"><span>Миф против фактов</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="frost-body" id="fr6" hidden>Миф о русском морозе — победителе Наполеона визуализирован вопреки реальным событиям: по оценке участника войны Дениса Давыдова, три четверти французской армии были в полном расстройстве ещё до наступления морозов.<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">[2]</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="facts" hidden>
+    <div class="overline">Раздел 4</div>
+    <h2>Факты-вспышки</h2>
+    <p class="lead">Шесть чисел о войне 1812 года. Нажмите на карточку, чтобы перевернуть её и прочитать подробность с источником.</p>
+    <div class="grid">
+      <div class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-inner">
+          <div class="fact-face"><div class="fact-num">18</div><div class="fact-label">картин в альбоме «1812 год в картинах В. В. Верещагина»</div><div class="fact-hint">нажмите, чтобы перевернуть</div></div>
+          <div class="fact-face fact-back">В альбом ГИМ вошли 18 картин серии «1812 год», в том числе «Переправа наполеоновской армии через Березину».<a class="src" href="https://shm.ru/books/4214/" target="_blank" rel="noopener">[14]</a></div>
+        </div>
+      </div>
+      <div class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-inner">
+          <div class="fact-face"><div class="fact-num">1889–1900</div><div class="fact-label">годы работы Верещагина над серией «1812 год»</div><div class="fact-hint">нажмите, чтобы перевернуть</div></div>
+          <div class="fact-face fact-back">С перерывами более десяти лет: с 1889 по 1900 год. Серию начал в Париже, продолжил в Москве.<a class="src" href="http://vereshchaginvv.com/kartografiya/moskva-seriya-kartin-napoleon-i-v-rossii/index.php" target="_blank" rel="noopener">[13]</a></div>
+        </div>
+      </div>
+      <div class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-inner">
+          <div class="fact-face"><div class="fact-num">100</div><div class="fact-label">литографий в альбоме Фабер дю Фора</div><div class="fact-hint">нажмите, чтобы перевернуть</div></div>
+          <div class="fact-face fact-back">В 1831 году в Штутгарте был издан альбом из ста литографий по рисункам, сделанным на месте во время кампании 1812 года.<a class="src" href="https://virtualrm.spb.ru/ru/node/17791" target="_blank" rel="noopener">[12]</a></div>
+        </div>
+      </div>
+      <div class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-inner">
+          <div class="fact-face"><div class="fact-num">34</div><div class="fact-label">дня длилась французская оккупация Москвы</div><div class="fact-hint">нажмите, чтобы перевернуть</div></div>
+          <div class="fact-face fact-back">6 (18) октября Наполеон отдал распоряжение покинуть разграбленный город — оккупация длилась 34 дня.<a class="src" href="https://ru.wikipedia.org/wiki/Московский_пожар_(1812)" target="_blank" rel="noopener">[5]</a></div>
+        </div>
+      </div>
+      <div class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-inner">
+          <div class="fact-face"><div class="fact-num">~30 000</div><div class="fact-label">человек потерял Наполеон под Красным, по оценке «Арзамаса»</div><div class="fact-hint">нажмите, чтобы перевернуть</div></div>
+          <div class="fact-face fact-back">Потери под посёлком Красный включая почти всю артиллерию и кавалерию; переправа через Березину — 26–28 ноября.<a class="src" href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">[2]</a></div>
+        </div>
+      </div>
+      <div class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-inner">
+          <div class="fact-face"><div class="fact-num">1855</div><div class="fact-label">год книги Липранди против «морозной» версии</div><div class="fact-hint">нажмите, чтобы перевернуть</div></div>
+          <div class="fact-face fact-back">Иван Петрович Липранди: «Не голод и не мороз были причиною гибели наполеоновских полчищ».<a class="src" href="https://ru.wikipedia.org/wiki/Липранди,_Иван_Петрович" target="_blank" rel="noopener">[10]</a><a class="src" href="http://heritage.jscc.ru/Book/10020014" target="_blank" rel="noopener">[11]</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="poll" hidden>
+    <div class="overline">Раздел 5</div>
+    <h2>Ваша версия</h2>
+    <div id="pollChoices">
+      <p class="lead">Что, на ваш взгляд, в решающей степени погубило армию Наполеона при отступлении из России?</p>
+      <button class="poll-option" type="button" data-poll="frost" data-label="Русская зима и мороз">Русская зима и мороз</button>
+      <button class="poll-option" type="button" data-poll="strategy" data-label="Стратегия Кутузова">Стратегия Кутузова</button>
+      <button class="poll-option" type="button" data-poll="partisans" data-label="Партизаны и разорённая местность">Партизаны и разорённая местность</button>
+      <button class="poll-option" type="button" data-poll="hardship" data-label="Голод, усталость и потери в боях">Голод, усталость и потери в боях</button>
+    </div>
+    <div id="pollResult" hidden>
+      <p>Вы выбрали: <b id="pollResultText"></b>.</p>
+      <p class="note">Выбор сохраняется только в памяти этого киоска и исчезает после перезагрузки. Мы ничего не отправляем и не строим статистику.</p>
+      <div class="quote">И всё же вывод выставки: «Никакие дискуссии не могут отменить важнейший факт: испытание холодом досталось армии, которой уже было нанесено стратегическое поражение».<a class="src" href="https://1812panorama.ru/exhibitions/main/1812-god-zima-v-treh-licah-hudozhnik-karikaturst-istorik" target="_blank" rel="noopener">[1]</a></div>
+      <button id="pollAgain" class="big-btn" type="button">Проголосовать ещё раз</button>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="info" hidden>
+    <div class="overline">Раздел 6</div>
+    <h2>О выставке</h2>
+    <dl class="info-block card">
+      <dt>Название</dt><dd>«1812 год. Зима в трёх лицах: художник, карикатурст, историк» — выставка основного фондового собрания Музея-панорамы «Бородинская битва».<a class="src" href="https://1812panorama.ru/exhibitions/main/1812-god-zima-v-treh-licah-hudozhnik-karikaturst-istorik" target="_blank" rel="noopener">[1]</a></dd>
+      <dt>Даты</dt><dd>с 12 декабря 2026 года по 22 апреля 2027 года</dd>
+      <dt>Возрастная категория</dt><dd>12+</dd>
+      <dt>Адрес</dt><dd>Москва, Кутузовский проспект, д. 38, стр. 1</dd>
+      <dt>Часы работы музея</dt><dd>сб–ср: 10:00–18:00; чт: 10:00–21:00; пт: закрыто</dd>
+      <dt>Телефон</dt><dd>+7 (499) 148 1927</dd>
+      <dt>Билет</dt><dd>Билет даёт право помимо выставки посетить постоянную экспозицию музея в режиме самостоятельного осмотра.<a class="src" href="https://1812panorama.ru/exhibitions/main/1812-god-zima-v-treh-licah-hudozhnik-karikaturst-istorik" target="_blank" rel="noopener">[1]</a></dd>
+    </dl>
+    <h2>Источники фактов</h2>
+    <p class="lead">Каждый факт в киоске помечен номером источника. Киоск работает офлайн; ссылки открываются с другого устройства или при подключённой сети.</p>
+    <ol class="sources">
+      <li>Страница выставки, Музей-панорама «Бородинская битва».<br><a href="https://1812panorama.ru/exhibitions/main/1812-god-zima-v-treh-licah-hudozhnik-karikaturst-istorik" target="_blank" rel="noopener">1812panorama.ru/exhibitions/main/1812-god-zima-v-treh-licah-hudozhnik-karikaturst-istorik</a></li>
+      <li>В. Успенский. «Карикатура дня: Генерал Мороз бреет малыша Бони», проект «Арзамас».<br><a href="https://arzamas.academy/micro/caricature/18" target="_blank" rel="noopener">arzamas.academy/micro/caricature/18</a></li>
+      <li>The Morgan Library &amp; Museum: William Elmes, «General Frost shaveing little Boney», London, Dec 1, 1812, publ. Thos Tegg.<br><a href="https://www.themorgan.org/prints/item/185906" target="_blank" rel="noopener">themorgan.org/prints/item/185906</a></li>
+      <li>Википедия: «Генерал Мороз».<br><a href="https://ru.wikipedia.org/wiki/Генерал_Мороз" target="_blank" rel="noopener">ru.wikipedia.org/wiki/Генерал_Мороз</a></li>
+      <li>Википедия: «Московский пожар (1812)».<br><a href="https://ru.wikipedia.org/wiki/Московский_пожар_(1812)" target="_blank" rel="noopener">ru.wikipedia.org/wiki/Московский_пожар_(1812)</a></li>
+      <li>Википедия: «Французская оккупация Москвы».<br><a href="https://ru.wikipedia.org/wiki/Французская_оккупация_Москвы" target="_blank" rel="noopener">ru.wikipedia.org/wiki/Французская_оккупация_Москвы</a></li>
+      <li>Википедия: «Сражение под Малоярославцем».<br><a href="https://ru.wikipedia.org/wiki/Сражение_под_Малоярославцем" target="_blank" rel="noopener">ru.wikipedia.org/wiki/Сражение_под_Малоярославцем</a></li>
+      <li>Википедия: «Сражение на Березине».<br><a href="https://ru.wikipedia.org/wiki/Сражение_на_Березине" target="_blank" rel="noopener">ru.wikipedia.org/wiki/Сражение_на_Березине</a></li>
+      <li>mos.ru: «Главархив рассказывает, как армия Наполеона жила в Москве и покидала её в 1812 году».<br><a href="https://www.mos.ru/news/item/81352073/" target="_blank" rel="noopener">mos.ru/news/item/81352073</a></li>
+      <li>Википедия: «Липранди, Иван Петрович».<br><a href="https://ru.wikipedia.org/wiki/Липранди,_Иван_Петрович" target="_blank" rel="noopener">ru.wikipedia.org/wiki/Липранди,_Иван_Петрович</a></li>
+      <li>Научное наследие России: публикация книги И. П. Липранди (СПб., 1855).<br><a href="http://heritage.jscc.ru/Book/10020014" target="_blank" rel="noopener">heritage.jscc.ru/Book/10020014</a></li>
+      <li>«Русский музей: виртуальный филиал»: литографии Х. В. Фабер дю Фора.<br><a href="https://virtualrm.spb.ru/ru/node/17791" target="_blank" rel="noopener">virtualrm.spb.ru/ru/node/17791</a> и <a href="https://virtualrm.spb.ru/ru/node/17782" target="_blank" rel="noopener">virtualrm.spb.ru/ru/node/17782</a></li>
+      <li>vereshchaginvv.com: серия картин «Наполеон I в России».<br><a href="http://vereshchaginvv.com/kartografiya/moskva-seriya-kartin-napoleon-i-v-rossii/index.php" target="_blank" rel="noopener">vereshchaginvv.com/kartografiya/moskva-seriya-kartin-napoleon-i-v-rossii</a></li>
+      <li>Государственный исторический музей: каталог «1812 год в картинах В. В. Верещагина».<br><a href="https://shm.ru/books/4214/" target="_blank" rel="noopener">shm.ru/books/4214</a></li>
+      <li>diletant.media: «Где был русский генерал Мороз в 1812 году».<br><a href="https://diletant.media/articles/37882039/" target="_blank" rel="noopener">diletant.media/articles/37882039</a></li>
+    </ol>
+  </section>
+
+</main>
+<nav class="bottomnav" aria-label="Разделы киоска" hidden>
+  <button type="button" data-nav="faces">Три лица</button>
+  <button type="button" data-nav="timeline">Хронология</button>
+  <button type="button" data-nav="frost">Генерал Мороз</button>
+  <button type="button" data-nav="facts">Факты</button>
+  <button type="button" data-nav="poll">Мнение</button>
+  <button type="button" data-nav="info">Выставка</button>
+</nav>
+<script>
+(function () {
+  'use strict';
+
+  var screens = Array.prototype.slice.call(document.querySelectorAll('[data-screen]'));
+  var navButtons = Array.prototype.slice.call(document.querySelectorAll('[data-nav]'));
+  var bottomNav = document.querySelector('.bottomnav');
+  var homeBtn = document.getElementById('homeBtn');
+
+  function showScreen(id) {
+    screens.forEach(function (s) {
+      var on = s.getAttribute('data-screen') === id;
+      s.classList.toggle('active', on);
+      s.hidden = !on;
+    });
+    navButtons.forEach(function (b) {
+      var on = b.getAttribute('data-nav') === id;
+      b.classList.toggle('active', on);
+      if (on) { b.setAttribute('aria-current', 'page'); } else { b.removeAttribute('aria-current'); }
+    });
+    var isStart = id === 'start';
+    bottomNav.hidden = isStart;
+    homeBtn.hidden = isStart;
+    window.scrollTo(0, 0);
+  }
+
+  navButtons.forEach(function (b) {
+    b.addEventListener('click', function () { showScreen(b.getAttribute('data-nav')); });
+  });
+  homeBtn.addEventListener('click', function () { showScreen('start'); });
+  document.getElementById('startBtn').addEventListener('click', function () { showScreen('faces'); });
+
+  var faceCards = Array.prototype.slice.call(document.querySelectorAll('[data-face]'));
+  var faceDetails = Array.prototype.slice.call(document.querySelectorAll('[data-face-detail]'));
+  faceCards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      var key = card.getAttribute('data-face');
+      faceCards.forEach(function (c) { c.classList.toggle('selected', c === card); });
+      faceDetails.forEach(function (d) { d.hidden = d.getAttribute('data-face-detail') !== key; });
+      document.getElementById('faceDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  Array.prototype.slice.call(document.querySelectorAll('[data-expand]')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.getElementById(btn.getAttribute('data-expand'));
+      var willOpen = target.hidden;
+      target.hidden = !willOpen;
+      btn.setAttribute('aria-expanded', String(willOpen));
+      btn.classList.toggle('open', willOpen);
+      var card = btn.closest('.frost-card');
+      if (card) { card.classList.toggle('open', willOpen); }
+    });
+  });
+
+  Array.prototype.slice.call(document.querySelectorAll('.fact')).forEach(function (card) {
+    card.addEventListener('click', function () {
+      var flipped = card.classList.toggle('flipped');
+      card.setAttribute('aria-pressed', String(flipped));
+    });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+    });
+  });
+
+  var pollOptions = Array.prototype.slice.call(document.querySelectorAll('[data-poll]'));
+  var pollChoices = document.getElementById('pollChoices');
+  var pollResult = document.getElementById('pollResult');
+  pollOptions.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      pollOptions.forEach(function (b) { b.classList.toggle('selected', b === btn); });
+      document.getElementById('pollResultText').textContent = btn.getAttribute('data-label');
+      pollChoices.hidden = true;
+      pollResult.hidden = false;
+    });
+  });
+  document.getElementById('pollAgain').addEventListener('click', function () {
+    pollOptions.forEach(function (b) { b.classList.remove('selected'); });
+    pollResult.hidden = true;
+    pollChoices.hidden = false;
+  });
+
+  (function snow() {
+    var canvas = document.getElementById('snow');
+    var ctx = canvas.getContext('2d');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var flakes = [];
+    var w = 0;
+    var h = 0;
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      var count = Math.min(110, Math.max(30, Math.floor(w / 14)));
+      flakes = [];
+      for (var i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1 + Math.random() * 2.2,
+          s: 0.3 + Math.random() * 0.9,
+          d: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(200,225,255,.75)';
+      flakes.forEach(function (f) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function tick() {
+      flakes.forEach(function (f) {
+        f.y += f.s;
+        f.d += 0.01;
+        f.x += Math.sin(f.d) * 0.4;
+        if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      });
+      draw();
+      window.requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', function () { resize(); if (reduce) { draw(); } });
+    resize();
+    if (reduce) { draw(); } else { tick(); }
+  })();
+
+  showScreen('start');
+})();
+</script>
+</body>
+</html>
